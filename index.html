@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>林谦 - 导师详情 | 研途导航</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { 
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: #f8f9fa;
+            overflow-x: hidden;
+        }
+        
+        /* 顶部导航栏 */
+        .top-nav {
+            background: white;
+            height: 70px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            padding: 0 60px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            margin-left: 80px;
+        }
+        
+        .nav-item {
+            font-size: 16px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 8px 0;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 60px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 12px 24px;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus-within {
+            background: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+        
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            flex: 1;
+            font-size: 15px;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            margin-top: 70px;
+            padding: 40px 60px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* 返回导航 */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            font-size: 14px;
+            color: #64748b;
+        }
+        
+        .breadcrumb a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .breadcrumb a:hover {
+            color: #2563eb;
+        }
+        
+        .breadcrumb .current {
+            color: #1e293b;
+            font-weight: 500;
+        }
+        
+        /* 两栏布局 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+        }
+        
+        /* 左侧主要内容 */
+        .main-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        /* 卡片 */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        /* 导师信息卡片 */
+        .mentor-header {
+            display: flex;
+            gap: 32px;
+            padding-bottom: 32px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .mentor-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 28px;
+            object-fit: cover;
+        }
+        
+        .mentor-info {
+            flex: 1;
+        }
+        
+        .mentor-name-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .mentor-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        
+        .badge {
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .badge-green {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .mentor-desc {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .mentor-university {
+            color: #475569;
+            font-weight: 600;
+        }
+        
+        /* 统计数据 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #64748b;
+        }
+        
+        /* 圆环进度 */
+        .circle-progress {
+            width: 90px;
+            height: 90px;
+            position: relative;
+        }
+        
+        .circle-progress svg {
+            transform: rotate(-90deg);
+        }
+        
+        .circle-progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        
+        /* 章节标题 */
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+        
+        /* 标签 */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .tag {
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .tag-blue { background: #dbeafe; color: #2563eb; }
+        .tag-purple { background: #e9d5ff; color: #9333ea; }
+        .tag-yellow { background: #fef3c7; color: #d97706; }
+        .tag-green { background: #d1fae5; color: #059669; }
+        .tag-pink { background: #fce7f3; color: #db2777; }
+        
+        /* 简介文本 */
+        .intro-text {
+            font-size: 15px;
+            color: #475569;
+            line-height: 1.8;
+        }
+        
+        /* 录取案例网格 */
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .case-card {
+            padding: 24px;
+            border-radius: 20px;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .case-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .case-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .case-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .case-card:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .case-school {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .case-major {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-bottom: 12px;
+        }
+        
+        .case-details {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+        
+        /* 用户评价 */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .review-item {
+            padding-bottom: 24px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .review-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .review-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            object-fit: cover;
+        }
+        
+        .review-info {
+            flex: 1;
+        }
+        
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .review-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        
+        .review-stars {
+            color: #fbbf24;
+            font-size: 16px;
+        }
+        
+        .review-text {
+            font-size: 15px;
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        
+        .review-time {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        
+        .review-result {
+            color: #2563eb;
+            font-weight: 500;
+        }
+        
+        /* 右侧边栏 */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            position: sticky;
+            top: 110px;
+            height: fit-content;
+        }
+        
+        /* 服务套餐 */
+        .package-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .package-item {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 18px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .package-item:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+        
+        .package-item.recommended {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-color: #667eea;
+        }
+        
+        .recommended-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .package-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .package-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        
+        .package-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+        
+        .package-old-price {
+            font-size: 14px;
+            color: #94a3b8;
+            text-decoration: line-through;
+            margin-left: 8px;
+        }
+        
+        .package-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+        
+        /* 按钮 */
+        .btn {
+            width: 100%;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-outline {
+            background: white;
+            color: #2563eb;
+            border: 2px solid #2563eb;
+        }
+        
+        .btn-outline:hover {
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+        
+        /* 快捷操作 */
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        /* 导师认证信息 */
+        .verification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .verification-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .verification-icon {
+            width: 40px;
+            height: 40px;
+            background: #dcfce7;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #059669;
+            font-size: 18px;
+        }
+        
+        .verification-text {
+            flex: 1;
+        }
+        
+        .verification-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+        
+        .verification-desc {
+            font-size: 13px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="top-nav">
+        <div class="logo">研途导航</div>
+        <div class="nav-menu">
+            <div class="nav-item">首页</div>
+            <div class="nav-item">资讯</div>
+            <div class="nav-item active">导师社区</div>
+            <div class="nav-item">AI助手</div>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search" style="color: #94a3b8; font-size: 16px;"></i>
+                <input type="text" placeholder="搜索导师、院校、专业方向...">
+            </div>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 24px;">
+            <button style="padding: 12px 28px; background: #2563eb; color: white; border: none; border-radius: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'">
+                <i class="fas fa-user-plus" style="margin-right: 8px;"></i>
+                成为导师
+            </button>
+            <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                <i class="fas fa-user" style="color: white; font-size: 18px;"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 面包屑导航 -->
+        <div class="breadcrumb">
+            <a href="#"><i class="fas fa-home"></i> 首页</a>
+            <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+            <a href="#">导师社区</a>
+            <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+            <span class="current">林谦</span>
+        </div>
+
+        <!-- 两栏布局 -->
+        <div class="content-grid">
+            <!-- 左侧主要内容 -->
+            <div class="main-section">
+                <!-- 导师基本信息 -->
+                <div class="card">
+                    <div class="mentor-header">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" class="mentor-avatar">
+                        <div class="mentor-info">
+                            <div class="mentor-name-row">
+                                <div class="mentor-name">林谦</div>
+                                <div class="badge badge-green">
+                                    <i class="fas fa-check-circle"></i>
+                                    实名认证
+                                </div>
+                            </div>
+                            <div class="mentor-desc">
+                                <span class="mentor-university">南京大学</span> · 计算机科学博士在读 | 擅长美国藤校、新加坡NUS/NTU申请
+                            </div>
+                        </div>
+                        <div class="circle-progress">
+                            <svg width="90" height="90">
+                                <circle cx="45" cy="45" r="38" fill="none" stroke="#f1f5f9" stroke-width="9"/>
+                                <circle cx="45" cy="45" r="38" fill="none" stroke="#2563eb" stroke-width="9" stroke-dasharray="238.76" stroke-dashoffset="19.1" stroke-linecap="round"/>
+                            </svg>
+                            <div class="circle-progress-text">92</div>
+                        </div>
+                    </div>
+
+                    <!-- 统计数据 -->
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #2563eb;">126</div>
+                            <div class="stat-label">成功案例</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #059669;">92%</div>
+                            <div class="stat-label">满意度</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: #d97706;">4.6h</div>
+                            <div class="stat-label">平均响应时间</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 擅长领域 -->
+                <div class="card">
+                    <div class="section-title">擅长领域</div>
+                    <div class="tags-container">
+                        <span class="tag tag-blue">美国藤校申请</span>
+                        <span class="tag tag-purple">文书润色</span>
+                        <span class="tag tag-yellow">面试辅导</span>
+                        <span class="tag tag-green">套磁指导</span>
+                        <span class="tag tag-pink">选校定位</span>
+                    </div>
+                </div>
+
+                <!-- 个人简介 -->
+                <div class="card">
+                    <div class="section-title">个人简介</div>
+                    <div class="intro-text">
+                        本科毕业于浙江大学计算机科学专业，目前在南京大学攻读博士学位，研究方向为人工智能与机器学习。曾帮助126位学生成功申请到心仪院校，包括MIT、Stanford、CMU等顶尖名校。擅长美国CS方向申请，对文书写作和面试技巧有深入研究。我相信每个学生都有独特的优势，关键在于如何在申请中展现出来。期待与你一起规划你的留学之路！
+                    </div>
+                </div>
+
+                <!-- 录取案例 -->
+                <div class="card">
+                    <div class="section-title">录取案例</div>
+                    <div class="case-grid">
+                        <div class="case-card">
+                            <div class="case-school">MIT</div>
+                            <div class="case-major">Computer Science</div>
+                            <div class="case-details">全奖PhD · GPA 3.8 · 托福112</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-school">Stanford</div>
+                            <div class="case-major">AI & Machine Learning</div>
+                            <div class="case-details">Master · GPA 3.7 · GRE 330</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-school">CMU</div>
+                            <div class="case-major">Software Engineering</div>
+                            <div class="case-details">Master · GPA 3.6 · 托福105</div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-school">UC Berkeley</div>
+                            <div class="case-major">Data Science</div>
+                            <div class="case-details">Master · GPA 3.5 · GRE 325</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户评价 -->
+                <div class="card">
+                    <div class="section-title">用户评价 <span style="font-weight: 400; color: #64748b; font-size: 16px;">(248条)</span></div>
+                    <div class="review-list">
+                        <div class="review-item">
+                            <div class="review-header">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="review-avatar">
+                                <div class="review-info">
+                                    <div class="review-top">
+                                        <div class="review-name">李同学</div>
+                                        <div class="review-stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                    <div class="review-text">
+                                        林老师非常专业，给了我很多实用的建议，最终成功拿到了MIT的offer！文书修改特别细致，每一句话都精心打磨。面试前的模拟训练也让我更有信心，真的非常感谢林老师！
+                                    </div>
+                                    <div class="review-time">
+                                        2天前 · <span class="review-result">已录取MIT计算机科学PhD</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="review-item">
+                            <div class="review-header">
+                                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" class="review-avatar">
+                                <div class="review-info">
+                                    <div class="review-top">
+                                        <div class="review-name">王同学</div>
+                                        <div class="review-stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                    <div class="review-text">
+                                        响应速度超快，态度很好，帮我理清了申请思路。林老师对各个学校的项目都非常了解，给的建议都很有针对性。推荐！
+                                    </div>
+                                    <div class="review-time">
+                                        5天前 · <span class="review-result">已录取Stanford人工智能硕士</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="review-item">
+                            <div class="review-header">
+                                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="review-avatar">
+                                <div class="review-info">
+                                    <div class="review-top">
+                                        <div class="review-name">张同学</div>
+                                        <div class="review-stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                    <div class="review-text">
+                                        林老师的面试辅导非常有用，帮我梳理了很多思路，最终顺利通过了CMU的面试。整个申请过程都很愉快，感谢林老师的耐心指导！
+                                    </div>
+                                    <div class="review-time">
+                                        1周前 · <span class="review-result">已录取CMU软件工程硕士</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧边栏 -->
+            <div class="sidebar">
+                <!-- 服务套餐 -->
+                <div class="card">
+                    <div class="section-title">服务套餐</div>
+                    <div class="package-list">
+                        <div class="package-item">
+                            <div class="package-header">
+                                <div class="package-name">基础咨询</div>
+                                <div class="package-price">¥199</div>
+                            </div>
+                            <div class="package-desc">30分钟 1对1咨询<br>选校定位 + 申请建议</div>
+                        </div>
+
+                        <div class="package-item recommended">
+                            <span class="recommended-badge">最受欢迎</span>
+                            <div class="package-header">
+                                <div class="package-name">全程辅导</div>
+                                <div>
+                                    <span class="package-price" style="color: #667eea;">¥1999</span>
+                                    <span class="package-old-price">¥2599</span>
+                                </div>
+                            </div>
+                            <div class="package-desc">文书润色 + 面试辅导<br>全程跟踪 + 答疑服务</div>
+                        </div>
+
+                        <div class="package-item">
+                            <div class="package-header">
+                                <div class="package-name">VIP定制</div>
+                                <div class="package-price">¥5999</div>
+                            </div>
+                            <div class="package-desc">1对1全套服务<br>保录取协议 + 无限次修改</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="card">
+                    <div class="quick-actions">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-calendar-check"></i>
+                            立即预约咨询
+                        </button>
+                        <button class="btn btn-outline">
+                            <i class="fas fa-comment-dots"></i>
+                            发送消息
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 导师认证 -->
+                <div class="card">
+                    <div class="section-title">认证信息</div>
+                    <div class="verification-list">
+                        <div class="verification-item">
+                            <div class="verification-icon">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            <div class="verification-text">
+                                <div class="verification-title">实名认证</div>
+                                <div class="verification-desc">已通过身份验证</div>
+                            </div>
+                            <i class="fas fa-check-circle" style="color: #059669; font-size: 20px;"></i>
+                        </div>
+
+                        <div class="verification-item">
+                            <div class="verification-icon" style="background: #dbeafe; color: #2563eb;">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="verification-text">
+                                <div class="verification-title">学位认证</div>
+                                <div class="verification-desc">南京大学博士在读</div>
+                            </div>
+                            <i class="fas fa-check-circle" style="color: #059669; font-size: 20px;"></i>
+                        </div>
+
+                        <div class="verification-item">
+                            <div class="verification-icon" style="background: #fef3c7; color: #d97706;">
+                                <i class="fas fa-certificate"></i>
+                            </div>
+                            <div class="verification-text">
+                                <div class="verification-title">资质认证</div>
+                                <div class="verification-desc">126个成功案例</div>
+                            </div>
+                            <i class="fas fa-check-circle" style="color: #059669; font-size: 20px;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 服务保障 -->
+                <div class="card">
+                    <div class="section-title">服务保障</div>
+                    <div class="verification-list">
+                        <div class="verification-item">
+                            <div class="verification-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="verification-text">
+                                <div class="verification-title">7天无理由退款</div>
+                                <div class="verification-desc">未使用服务全额退款</div>
+                            </div>
+                        </div>
+
+                        <div class="verification-item">
+                            <div class="verification-icon" style="background: #dbeafe; color: #2563eb;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="verification-text">
+                                <div class="verification-title">准时服务承诺</div>
+                                <div class="verification-desc">迟到超15分钟可赔付</div>
+                            </div>
+                        </div>
+
+                        <div class="verification-item">
+                            <div class="verification-icon" style="background: #fef3c7; color: #d97706;">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="verification-text">
+                                <div class="verification-title">满意度保障</div>
+                                <div class="verification-desc">不满意可重新服务</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
